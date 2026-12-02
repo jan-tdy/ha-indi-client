@@ -87,7 +87,11 @@ class INDIConnectionSwitch(INDIBaseEntity, SwitchEntity):
         # other entity for the device, it must stay available while the
         # device is disconnected, otherwise there would be no way to turn
         # it back on from Home Assistant.
-        return self._client.connected and self._device in self._client.devices
+        return (
+            self._client.connected
+            and self._device in self._client.devices
+            and self._current_property() is not None
+        )
 
     @property
     def is_on(self) -> bool | None:
