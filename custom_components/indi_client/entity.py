@@ -149,6 +149,10 @@ class INDIElementEntity(INDIBaseEntity):
         self._attr_unique_id = build_unique_id(entry_id, device, prop.name, element_name)
         self._attr_name = element.label or element_name
 
+    @property
+    def available(self) -> bool:
+        return super().available and self._current_element() is not None
+
     def _current_element(self) -> INDIElement | None:
         prop = self._current_property()
         if prop is None:
