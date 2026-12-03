@@ -77,10 +77,14 @@ class INDISelect(INDIBaseEntity, SelectEntity):
         return NONE_OPTION if self._allow_none else None
 
     async def async_select_option(self, option: str) -> None:
-        if option == NONE_OPTION:
-            return
         prop = self._current_property()
         if prop is None:
+            return
+        if option == NONE_OPTION:
+            if not self._allow_none or not prop.elements:
+                return
+            values = {name: "Off" for name in prop.elements}
+            await async_send(self._client.set_switch(self._device, prop.name, values))
             return
         for element_name, element in prop.elements.items():
             if (element.label or element.name) == option:
