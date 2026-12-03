@@ -574,10 +574,13 @@ class INDIClient:
                     element_obj.value = parse_number(value_text)
                 except ValueError:
                     _LOGGER.debug("Could not parse INDI number %r for %s.%s", value_text, name, element_name)
-                if is_def:
+                if "format" in child.attrib:
                     element_obj.format = child.get("format")
+                if "min" in child.attrib:
                     element_obj.min = _safe_float(child.get("min"))
+                if "max" in child.attrib:
                     element_obj.max = _safe_float(child.get("max"))
+                if "step" in child.attrib:
                     element_obj.step = _safe_float(child.get("step"))
             elif ptype == "BLOB":
                 # defBLOB declares the property but rarely carries data;
