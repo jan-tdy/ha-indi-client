@@ -57,6 +57,16 @@ class INDISwitch(INDIElementEntity, SwitchEntity):
             return None
         return element.value == "On"
 
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
+
     async def async_turn_on(self, **kwargs) -> None:
         prop = self._current_property()
         if prop is None:
@@ -100,6 +110,16 @@ class INDIConnectionSwitch(INDIBaseEntity, SwitchEntity):
             return None
         element = prop.elements.get(CONNECT_ELEMENT)
         return element.value == "On" if element else None
+
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
 
     async def async_turn_on(self, **kwargs) -> None:
         await async_send(self._client.set_switch(self._device, CONNECTION_VECTOR, {CONNECT_ELEMENT: "On"}))
