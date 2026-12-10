@@ -76,6 +76,16 @@ class INDISelect(INDIBaseEntity, SelectEntity):
                 return element.label or element.name
         return NONE_OPTION if self._allow_none else None
 
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
+
     async def async_select_option(self, option: str) -> None:
         if option == NONE_OPTION:
             return
