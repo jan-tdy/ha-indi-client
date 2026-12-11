@@ -14,7 +14,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN, signal_connection, signal_property_update
+from .const import DOMAIN, signal_connection, signal_property_removed, signal_property_update
 from .indi.client import INDIClient, INDIClientError
 from .indi.model import INDIElement, INDIProperty
 
@@ -70,6 +70,7 @@ class INDIBaseEntity(Entity):
         return (
             self._client.connected
             and self._device in self._client.devices
+            and self._current_property() is not None
             and self._device_connected()
         )
 
@@ -119,9 +120,19 @@ class INDIBaseEntity(Entity):
             )
         self.async_on_remove(
             async_dispatcher_connect(
+                self.hass, signal_property_removed(self._entry_id), self._handle_property_removed
+            )
+        )
+        self.async_on_remove(
+            async_dispatcher_connect(
                 self.hass, signal_connection(self._entry_id), self._handle_connection_change
             )
         )
+
+    @callback
+    def _handle_property_removed(self, device: str, prop_name: str | None) -> None:
+        if device == self._device and (prop_name is None or prop_name == self._prop_name):
+            self.async_write_ha_state()
 
     @callback
     def _handle_connection_change(self, connected: bool) -> None:
@@ -148,6 +159,10 @@ class INDIElementEntity(INDIBaseEntity):
         element = prop.elements[element_name]
         self._attr_unique_id = build_unique_id(entry_id, device, prop.name, element_name)
         self._attr_name = element.label or element_name
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._current_element() is not None
 
     def _current_element(self) -> INDIElement | None:
         prop = self._current_property()
