@@ -61,6 +61,25 @@ class INDINumber(INDIElementEntity, NumberEntity):
             self._attr_native_unit_of_measurement = "°C"
 
     @property
+    def native_min_value(self):
+        element = self._current_element()
+        if element and element.min is not None and element.max is not None and element.max > element.min:
+            return element.min
+        return -_FALLBACK_RANGE
+
+    @property
+    def native_max_value(self):
+        element = self._current_element()
+        if element and element.min is not None and element.max is not None and element.max > element.min:
+            return element.max
+        return _FALLBACK_RANGE
+
+    @property
+    def native_step(self):
+        element = self._current_element()
+        return (element.step if element and element.step else None) or _DEFAULT_STEP
+
+    @property
     def native_value(self):
         element = self._current_element()
         return element.value if element else None
