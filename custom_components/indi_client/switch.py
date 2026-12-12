@@ -57,6 +57,16 @@ class INDISwitch(INDIElementEntity, SwitchEntity):
             return None
         return element.value == "On"
 
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
+
     async def async_turn_on(self, **kwargs) -> None:
         prop = self._current_property()
         if prop is None:
@@ -87,7 +97,11 @@ class INDIConnectionSwitch(INDIBaseEntity, SwitchEntity):
         # other entity for the device, it must stay available while the
         # device is disconnected, otherwise there would be no way to turn
         # it back on from Home Assistant.
-        return self._client.connected and self._device in self._client.devices
+        return (
+            self._client.connected
+            and self._device in self._client.devices
+            and self._current_property() is not None
+        )
 
     @property
     def is_on(self) -> bool | None:
@@ -96,6 +110,16 @@ class INDIConnectionSwitch(INDIBaseEntity, SwitchEntity):
             return None
         element = prop.elements.get(CONNECT_ELEMENT)
         return element.value == "On" if element else None
+
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
 
     async def async_turn_on(self, **kwargs) -> None:
         await async_send(self._client.set_switch(self._device, CONNECTION_VECTOR, {CONNECT_ELEMENT: "On"}))

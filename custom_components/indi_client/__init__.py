@@ -224,6 +224,13 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             )
         if not prop.writable:
             raise ServiceValidationError(f"{device}.{prop_name} is read-only")
+        unknown_elements = set(values) - set(prop.elements)
+        if unknown_elements:
+            unknown = ", ".join(sorted(unknown_elements))
+            valid = ", ".join(sorted(prop.elements))
+            raise ServiceValidationError(
+                f"Unknown element(s) {unknown} for {device}.{prop_name}; valid elements: {valid}"
+            )
         try:
             if ptype == "Number":
                 numeric_values: dict[str, float] = {}
