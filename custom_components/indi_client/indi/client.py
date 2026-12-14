@@ -556,15 +556,24 @@ class INDIClient:
                 prop.state = elem.get("state")
             if elem.get("label"):
                 prop.label = elem.get("label")
+            if is_def:
+                prop.ptype = ptype
+                prop.group = elem.get("group", "")
+                prop.perm = elem.get("perm", "ro")
+                prop.rule = elem.get("rule")
+                prop.timeout = _safe_float(elem.get("timeout")) or 0.0
 
         had_invalid_blob = False
         received_blob_elements: list[INDIElement] = []
+        defined_element_names: set[str] = set()
         for child in elem:
             if not child.tag.startswith(("def", "one")):
                 continue
             element_name = child.get("name")
             if not element_name:
                 continue
+            if is_def:
+                defined_element_names.add(element_name)
             value_text = (child.text or "").strip()
             existing = prop.elements.get(element_name)
             element_obj = existing or INDIElement(name=element_name, label=child.get("label", element_name))
@@ -574,10 +583,13 @@ class INDIClient:
                     element_obj.value = parse_number(value_text)
                 except ValueError:
                     _LOGGER.debug("Could not parse INDI number %r for %s.%s", value_text, name, element_name)
-                if is_def:
+                if "format" in child.attrib:
                     element_obj.format = child.get("format")
+                if "min" in child.attrib:
                     element_obj.min = _safe_float(child.get("min"))
+                if "max" in child.attrib:
                     element_obj.max = _safe_float(child.get("max"))
+                if "step" in child.attrib:
                     element_obj.step = _safe_float(child.get("step"))
             elif ptype == "BLOB":
                 # defBLOB declares the property but rarely carries data;
@@ -623,6 +635,10 @@ class INDIClient:
                 element_obj.label = child.get("label")
 
             prop.elements[element_name] = element_obj
+
+        if is_def:
+            for element_name in prop.elements.keys() - defined_element_names:
+                del prop.elements[element_name]
 
         if had_invalid_blob:
             # Don't tell subscribers (e.g. a camera entity) this property

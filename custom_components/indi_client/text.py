@@ -44,6 +44,16 @@ class INDIText(INDIElementEntity, TextEntity):
         element = self._current_element()
         return element.value if element else None
 
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
+
     async def async_set_value(self, value: str) -> None:
         prop = self._current_property()
         if prop is None:

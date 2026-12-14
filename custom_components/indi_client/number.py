@@ -58,12 +58,41 @@ class INDINumber(INDIElementEntity, NumberEntity):
         self._attr_native_step = element.step or _DEFAULT_STEP
         name_upper = element_name.upper()
         if any(hint in name_upper for hint in _TEMPERATURE_HINTS):
-            self._attr_native_unit_of_measurement = "°C"
+            self._attr_native_unit_of_measurement = "Â°C"
+
+    @property
+    def native_min_value(self):
+        element = self._current_element()
+        if element and element.min is not None and element.max is not None and element.max > element.min:
+            return element.min
+        return -_FALLBACK_RANGE
+
+    @property
+    def native_max_value(self):
+        element = self._current_element()
+        if element and element.min is not None and element.max is not None and element.max > element.min:
+            return element.max
+        return _FALLBACK_RANGE
+
+    @property
+    def native_step(self):
+        element = self._current_element()
+        return (element.step if element and element.step else None) or _DEFAULT_STEP
 
     @property
     def native_value(self):
         element = self._current_element()
         return element.value if element else None
+
+    @property
+    def extra_state_attributes(self):
+        prop = self._current_property()
+        if prop is None:
+            return None
+        return {
+            "indi_state": prop.state,
+            "indi_timeout": prop.timeout,
+        }
 
     async def async_set_native_value(self, value: float) -> None:
         prop = self._current_property()
