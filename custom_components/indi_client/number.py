@@ -58,7 +58,7 @@ class INDINumber(INDIElementEntity, NumberEntity):
         self._attr_native_step = element.step or _DEFAULT_STEP
         name_upper = element_name.upper()
         if any(hint in name_upper for hint in _TEMPERATURE_HINTS):
-            self._attr_native_unit_of_measurement = "°C"
+            self._attr_native_unit_of_measurement = "Â°C"
 
     @property
     def native_min_value(self):
