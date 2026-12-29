@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -96,7 +97,7 @@ class INDINumberSensor(INDIElementEntity, SensorEntity):
         name_upper = element_name.upper()
         if any(hint in name_upper for hint in _TEMPERATURE_HINTS):
             self._attr_device_class = SensorDeviceClass.TEMPERATURE
-            self._attr_native_unit_of_measurement = "°C"
+            self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         elif any(hint in name_upper for hint in _HUMIDITY_HINTS):
             self._attr_device_class = SensorDeviceClass.HUMIDITY
             self._attr_native_unit_of_measurement = "%"

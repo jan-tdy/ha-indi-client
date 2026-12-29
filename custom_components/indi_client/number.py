@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -58,7 +59,7 @@ class INDINumber(INDIElementEntity, NumberEntity):
         self._attr_native_step = element.step or _DEFAULT_STEP
         name_upper = element_name.upper()
         if any(hint in name_upper for hint in _TEMPERATURE_HINTS):
-            self._attr_native_unit_of_measurement = "Â°C"
+            self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
 
     @property
     def native_min_value(self):
